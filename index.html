@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#086b79">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="波数・波長">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<title>波数・波長変換ツール</title>
+<style>
+:root{color-scheme:light;--ink:#183043;--muted:#536879;--accent:#086b79;--line:#d9e4e8;--panel:#fff;--bg:#f0f5f7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Yu Gothic UI","Meiryo",system-ui,sans-serif;line-height:1.45}
+main{max-width:920px;margin:auto;padding:24px max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font-size:clamp(21px,5.5vw,32px);line-height:1.25;margin:0}.sub{font-size:12px;color:var(--muted);margin:4px 0 0}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.settings{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);white-space:nowrap}
+input,select,button{font:inherit;color:var(--ink)}input,select{border:1px solid #a9bdc5;border-radius:9px;background:#fff}
+select{padding:7px 10px;font-size:16px;min-height:40px}input{width:100%;min-width:0;font-size:21px;padding:8px 11px;font-weight:600;font-variant-numeric:tabular-nums;min-height:44px}
+input:focus,select:focus,button:focus-visible{outline:3px solid #8ed2dc;outline-offset:2px}input[aria-invalid=true]{border-color:#b42318}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 6px 18px #18304308;min-width:0}
+h2{font-size:18px;margin:0 0 11px;color:var(--accent)}
+label,.result-label{font-size:13px;font-weight:600;color:var(--muted)}
+.input-wrap{display:flex;align-items:center;gap:8px;margin-top:4px}.unit{font-weight:600;color:var(--muted);white-space:nowrap;font-size:13px}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.results.single{grid-template-columns:1fr}
+.result{background:#edf7f8;border:1px solid #d5e9eb;border-radius:10px;padding:9px;min-width:0}
+.value{display:block;color:#075e6b;font-size:clamp(18px,5.1vw,27px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.28;overflow-wrap:anywhere;user-select:text}
+.value-line{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;margin:3px 0 5px}
+button{cursor:pointer;border-radius:8px;border:1px solid #b4cbd0;background:white;color:var(--accent);padding:6px 11px;font-size:13px;font-weight:600;min-height:44px}
+button:hover:not(:disabled){background:#dfeff1}button:disabled{opacity:.46;cursor:default}
+.copy{min-height:44px;width:100%;padding:4px 6px;background:#fff}.actions{display:flex;gap:8px;margin-top:8px}.actions button:first-child{flex:1}.primary{background:var(--accent);color:white;border-color:var(--accent)}.primary:hover:not(:disabled){background:#055664}
+.feedback{font-size:12px;margin:5px 0 0;min-height:1.45em;color:var(--accent)}.error{color:#a52018}.feedback:empty{display:none}
+footer{font-size:12px;color:var(--muted);margin-top:10px;display:flex;flex-direction:column;gap:5px}
+footer p{margin:0}details summary{cursor:pointer;color:var(--accent);padding:4px 0;font-weight:600}details p{margin:4px 0}details ol{padding-left:20px;margin:5px 0}
+@media(max-width:640px){main{padding-top:14px}.panels{grid-template-columns:1fr;gap:10px}.panel{padding:12px}h2{font-size:17px;margin-bottom:6px}header{gap:6px;margin-bottom:9px}.sub{display:none}.settings{margin-left:auto}.result{padding:8px}.results{margin-top:7px}.actions{margin-top:6px}footer{margin-top:7px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>波数・波長変換ツール</h1><p class="sub" lang="en">Wavenumber / Wavelength Converter</p></div>
+<div class="settings"><label for="digits">小数点以下</label><select id="digits" aria-label="小数点以下の桁数">
+<option value="0">0 桁</option><option value="1">1 桁</option><option value="2">2 桁</option><option value="3">3 桁</option><option value="4" selected>4 桁</option><option value="5">5 桁</option><option value="6">6 桁</option><option value="7">7 桁</option><option value="8">8 桁</option><option value="9">9 桁</option><option value="10">10 桁</option></select></div>
+</header>
+<div class="panels">
+<section class="panel" aria-labelledby="forward-title">
+<h2 id="forward-title">波数 → 波長</h2>
+<label for="wavenumber">波数を入力</label>
+<div class="input-wrap"><input id="wavenumber" type="text" inputmode="decimal" value="1000" placeholder="例：1000" autocomplete="off" spellcheck="false" aria-describedby="forward-error" aria-invalid="false"><span class="unit">cm⁻¹</span></div>
+<p id="forward-error" class="feedback error" role="alert"></p>
+<div class="results">
+<div class="result"><div class="result-label">波長（nm）</div><div class="value-line"><output class="value" id="nm" for="wavenumber digits">—</output></div><button class="copy" id="copy-nm" type="button">数値をコピー</button></div>
+<div class="result"><div class="result-label">波長（μm）</div><div class="value-line"><output class="value" id="um" for="wavenumber digits">—</output></div><button class="copy" id="copy-um" type="button">数値をコピー</button></div>
+</div>
+<div class="actions"><button class="primary" id="copy-all" type="button">両方の結果をコピー</button><button id="clear-forward" type="button">クリア</button></div>
+<p id="forward-status" class="feedback" role="status"></p>
+</section>
+<section class="panel" aria-labelledby="reverse-title">
+<h2 id="reverse-title">波長 → 波数</h2>
+<label for="wavelength">波長を入力</label>
+<div class="input-wrap"><input id="wavelength" type="text" inputmode="decimal" value="10" placeholder="例：10" autocomplete="off" spellcheck="false" aria-describedby="reverse-error" aria-invalid="false"><select id="wavelength-unit" aria-label="波長の単位"><option value="nm">nm</option><option value="um" selected>μm</option></select></div>
+<p id="reverse-error" class="feedback error" role="alert"></p>
+<div class="results single">
+<div class="result"><div class="result-label">波数（cm⁻¹）</div><div class="value-line"><output class="value" id="wn" for="wavelength wavelength-unit digits">—</output></div><button class="copy" id="copy-wn" type="button">数値をコピー</button></div>
+</div>
+<div class="actions"><button id="clear-reverse" type="button">クリア</button></div>
+<p id="reverse-status" class="feedback" role="status"></p>
+</section>
+</div>
+<footer>
+<p id="offline-state" role="status">オフライン利用の準備中…</p>
+<details><summary>変換式・丸めについて</summary><p>波長（nm）＝ 10⁷ ÷ 波数（cm⁻¹）<br>波長（μm）＝ 10⁴ ÷ 波数（cm⁻¹）<br>波数（cm⁻¹）＝ 10⁷ ÷ 波長（nm）<br>波数（cm⁻¹）＝ 10⁴ ÷ 波長（μm）</p><p>結果は指定の小数点以下桁数に丸めます。小さい数値は 0 と表示される場合があります。</p></details>
+<details id="install-guide"><summary>iPhoneのホーム画面に追加する方法</summary><ol><li>Safariで公開URLを開き、共有メニューから「ホーム画面に追加」を選択します。</li><li>「ウェブアプリとして開く」が表示される場合はオンにして追加します。</li><li>ホーム画面から起動して、オフライン利用の準備完了を確認します。</li></ol></details>
+</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const digits=$('digits');
+const configs=[
+ {input:$('wavenumber'), factors:()=>[1e7,1e4], outputs:[$('nm'),$('um')], buttons:[$('copy-nm'),$('copy-um'),$('copy-all')], error:$('forward-error'),status:$('forward-status')},
+ {input:$('wavelength'), factors:()=>[$('wavelength-unit').value==='nm'?1e7:1e4],outputs:[$('wn')],buttons:[$('copy-wn')],error:$('reverse-error'),status:$('reverse-status')}
+];
+function update(config){
+ const raw=config.input.value.trim(), n=Number(raw);
+ let message='', values=[];
+ if(raw!==''){
+  if(!/^[+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)||!Number.isFinite(n)||n<=0) message='0 より大きい有効な数値を入力してください。';
+  else{
+   values=config.factors().map(f=>f/n);
+   if(values.some(v=>!Number.isFinite(v))) message='計算可能な範囲を超えています。';
+  }
+ }
+ const valid=raw!==''&&!message;
+ config.outputs.forEach((o,i)=>o.value=valid?values[i].toLocaleString('en-US',{useGrouping:false,minimumFractionDigits:Number(digits.value),maximumFractionDigits:Number(digits.value)}):'—');
+ config.buttons.forEach(b=>b.disabled=!valid);
+ config.error.textContent=message;config.input.setAttribute('aria-invalid',String(!!message));config.status.textContent='';
+}
+async function copy(value,status){
+ try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);status.textContent='コピーしました。';return;}}catch{}
+ const field=document.createElement('textarea'),previous=document.activeElement;
+ field.value=value;field.style.cssText='position:fixed;left:0;top:0;opacity:0;font-size:16px';field.readOnly=true;document.body.appendChild(field);field.select();field.setSelectionRange(0,value.length);
+ let copied=false;try{copied=document.execCommand('copy');}catch{}field.remove();if(previous?.focus)previous.focus();
+ status.textContent=copied?'コピーしました。':'自動コピーできませんでした。結果を選択してコピーしてください。';
+}
+configs.forEach(c=>{c.input.addEventListener('input',()=>update(c));update(c)});
+digits.addEventListener('change',()=>configs.forEach(update));
+$('wavelength-unit').addEventListener('change',()=>update(configs[1]));
+$('copy-nm').addEventListener('click',()=>copy($('nm').value,configs[0].status));
+$('copy-um').addEventListener('click',()=>copy($('um').value,configs[0].status));
+$('copy-all').addEventListener('click',()=>copy($('nm').value+' nm\t'+$('um').value+' μm',configs[0].status));
+$('copy-wn').addEventListener('click',()=>copy($('wn').value,configs[1].status));
+['clear-forward','clear-reverse'].forEach((id,i)=>$(id).addEventListener('click',()=>{const c=configs[i];c.input.value='';update(c);c.input.focus()}));
+const offlineState=$('offline-state');
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone) $('install-guide').hidden=true;
+if(location.protocol==='file:'){
+ offlineState.textContent='オフラインで使用できます（HTMLファイル）。';$('install-guide').hidden=true;
+}else if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{offlineState.textContent='オフライン利用の準備完了';}).catch(()=>{offlineState.textContent='オフライン利用の準備ができませんでした。';});
+}else offlineState.textContent='この環境ではPWAのオフライン機能を利用できません。';
+</script>
+</body>
+</html>
