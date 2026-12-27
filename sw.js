@@ -1,7 +1,7 @@
 'use strict';
 const ROOT = new URL('./', self.registration.scope).href;
 const PREFIX = 'wavenumber-pwa-' + ROOT + '-';
-const CACHE = PREFIX + 'v2';
+const CACHE = PREFIX + 'v3';
 const INDEX = new URL('index.html', ROOT).href;
 const ASSETS = [ROOT, INDEX, ...['manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'].map(path=>new URL(path,ROOT).href)];
 self.addEventListener('install', event=>{
